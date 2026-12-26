@@ -1,0 +1,8 @@
+---
+- name: Minikube deploy
+  hosts: localhost
+  connection: local
+  become: true
+
+  roles:
+    - minikube_deploy

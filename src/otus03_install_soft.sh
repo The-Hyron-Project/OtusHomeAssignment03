@@ -21,22 +21,16 @@ systemctl enable docker
 #Добавляем текущему пользователю группу docker
 usermod -aG docker "$SUDO_USER"
 
-#Устанавливаем миникуб
-apt-get install -y curl
-curl -LO https://dl.k8s.io/release/`curl -LS https://dl.k8s.io/release/stable.txt`/bin/linux/amd64/kubectl
-chmod +x ./kubectl
-mv ./kubectl /usr/local/bin/kubectl
-apt-get update -y &&  apt-get install -y apt-transport-https ca-certificates curl gnupg
-mkdir -p -m 755 /etc/apt/keyrings
-curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.33/deb/Release.key |  gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
-chmod 644 /etc/apt/keyrings/kubernetes-apt-keyring.gpg
-echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.33/deb/ /' |  tee /etc/apt/sources.list.d/kubernetes.list
-chmod 644 /etc/apt/sources.list.d/kubernetes.list
-apt-get update -y
-apt-get install -y kubectl
-curl -Lo minikube https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64 && chmod +x minikube
-mkdir -p /usr/local/bin/
-install minikube /usr/local/bin/
+#Устанавливаем ssh
+sudo apt update -y
+sudo apt install -y openssh-server
+sudo apt install -y sshpass
+
+#Устанавливаем Ансибл
+sudo apt update -y
+sudo apt install -y software-properties-common
+sudo add-apt-repository --yes --update ppa:ansible/ansible
+sudo apt install -y ansible
 
 #Создаём папку для отчётов и даём её права
 mkdir /allure_report

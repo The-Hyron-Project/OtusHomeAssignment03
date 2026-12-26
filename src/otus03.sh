@@ -1,6 +1,6 @@
-#запускам миникуб
-minikube start --vm-driver=docker --insecure-registry="0.0.0.0/0,registry:5000" --mount --mount-string="/allure_report:/allure_report"
-kubectl wait --for=condition=Ready nodes --all --timeout=120s
+#!/bin/bash
+#Устанавливаем и запускам миникуб
+ansible-playbook -i ./ansible/hosts.ini ./ansible/playbook.yml
 
 #Развёртывание образов с тестами
 git clone https://github.com/The-Hyron-Project/OtusHomeAssignment01.git
@@ -101,26 +101,31 @@ REG_IP=$(kubectl get svc registry-service -o jsonpath='{.spec.clusterIP}')
 minikube ssh "echo '$REG_IP registry' | sudo tee -a /etc/hosts"
 
 #Запускаем под ui тестов
-kubectl apply -f OtusHomeAssignment01/devops/ui.tests.deployment.yaml
+#kubectl apply -f OtusHomeAssignment01/devops/ui.tests.deployment.yaml
+kubectl apply -f ./devops/ui.tests.deployment.yaml
+
+#Создаём папку для отчётов
+mkdir reports
 
 #Ждём заверения ui тестов и в случае успеха скачиваем отчёт и отображаем результаты
 if kubectl wait --for=condition=complete job/ui-tests --timeout=900s; then
-    cp -r /allure_report/ui_tests .
+    cp -r /allure_report/ui_tests ./reports
     echo 
     echo "Результат выполнения UI тестов"
-    cat ui_tests/widgets/summary.json
+    cat ./reports/ui_tests/widgets/summary.json
     echo
 fi
 
 #Запускаем под api тестов
-kubectl apply -f OtusHomeAssignment02/devops/api.tests.deployment.yaml
+#kubectl apply -f OtusHomeAssignment02/devops/api.tests.deployment.yaml
+kubectl apply -f ./devops/api.tests.deployment.yaml
 
 #Ждём заверения api тестов и в случае успеха скачиваем отчёт и отображаем результаты
 if kubectl wait --for=condition=complete job/api-tests --timeout=900s; then
-    cp -r /allure_report/api_tests .
+    cp -r /allure_report/api_tests ./reports
     echo
     echo "Результат выполнения API тестов"
-    cat api_tests/widgets/summary.json
+    cat ./reports/api_tests/widgets/summary.json
     echo
 fi
 
@@ -128,4 +133,3 @@ fi
 rm -rf OtusHomeAssignment01
 rm -rf OtusHomeAssignment02
 rm registry.yaml
-rm minikube
